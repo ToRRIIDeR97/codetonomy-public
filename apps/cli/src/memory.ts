@@ -269,14 +269,14 @@ async function stopPidTree(pid: number): Promise<void> {
 		if (process.platform === "win32") await runFile("taskkill", ["/PID", String(pid), "/T"], { windowsHide: true });
 		else process.kill(-pid, "SIGTERM");
 	} catch {
-		try { process.kill(pid, "SIGTERM"); } catch { /* The process is already gone. */ }
+		try { process.kill(pid, "SIGTERM"); } catch { }
 	}
 	if (await waitForPidExit(pid, 2_000)) return;
 	try {
 		if (process.platform === "win32") await runFile("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true });
 		else process.kill(-pid, "SIGKILL");
 	} catch {
-		try { process.kill(pid, "SIGKILL"); } catch { /* The process is already gone. */ }
+		try { process.kill(pid, "SIGKILL"); } catch { }
 	}
 	if (!await waitForPidExit(pid, 2_000)) throw new Error("memoryDB sidecar process tree did not stop");
 }
@@ -286,9 +286,9 @@ async function stopChildTree(child: ChildProcess): Promise<void> {
 	if (child.exitCode !== null) {
 		if (process.platform === "win32") {
 			try { await runFile("taskkill", ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true }); }
-			catch { /* Windows may already have discarded the exited root's process tree. */ }
+			catch { }
 		} else {
-			try { process.kill(-child.pid, "SIGKILL"); } catch { /* The process group is already gone. */ }
+			try { process.kill(-child.pid, "SIGKILL"); } catch { }
 		}
 		return;
 	}
@@ -298,9 +298,9 @@ async function stopChildTree(child: ChildProcess): Promise<void> {
 		} else {
 			process.kill(-child.pid, "SIGTERM");
 		}
-	} catch { /* It may have exited between the checks. */ }
+	} catch { }
 	if (process.platform === "win32" && child.exitCode === null) {
-		try { child.kill("SIGTERM"); } catch { /* It may have exited between the checks. */ }
+		try { child.kill("SIGTERM"); } catch { }
 	}
 	if (await waitForClose(child, 2_000)) return;
 	try {
@@ -309,9 +309,9 @@ async function stopChildTree(child: ChildProcess): Promise<void> {
 		} else {
 			process.kill(-child.pid, "SIGKILL");
 		}
-	} catch { /* The process tree is already gone. */ }
+	} catch { }
 	if (process.platform === "win32" && child.exitCode === null) {
-		try { child.kill("SIGKILL"); } catch { /* It may have exited between the checks. */ }
+		try { child.kill("SIGKILL"); } catch { }
 	}
 	if (!await waitForClose(child, 2_000)) throw new Error("memoryDB sidecar did not stop");
 }
@@ -334,7 +334,7 @@ const findMemoryWorker = async (roots: readonly string[]): Promise<string | unde
 			]);
 			return candidate;
 		}
-		catch { /* Try the next managed location. */ }
+		catch { }
 	}
 	return undefined;
 };
@@ -392,7 +392,7 @@ const installManagedWorker = async (configurationDirectory: string, workerRoot: 
 	let script: string | undefined;
 	for (const candidate of candidates) {
 		try { await access(candidate); script = candidate; break; }
-		catch { /* Source and packaged layouts differ. */ }
+		catch { }
 	}
 	if (!script) throw new Error("Codetonomy's bundled worker installer is missing");
 	try {
@@ -509,13 +509,13 @@ export async function startMemoryDb(options: {
 		if (sidecarPid) {
 			if (process.platform === "win32") {
 				try { execFileSync("taskkill", ["/PID", String(sidecarPid), "/T", "/F"], { stdio: "ignore", windowsHide: true }); }
-				catch { /* The sidecar is already gone. */ }
+				catch { }
 			} else {
 				try { process.kill(-sidecarPid, "SIGKILL"); }
-				catch { try { process.kill(sidecarPid, "SIGKILL"); } catch { /* The sidecar is already gone. */ } }
+				catch { try { process.kill(sidecarPid, "SIGKILL"); } catch { } }
 			}
 		} else if (process.platform !== "win32" && child.pid) {
-			try { process.kill(-child.pid, "SIGKILL"); } catch { /* The sandbox launcher is already gone. */ }
+			try { process.kill(-child.pid, "SIGKILL"); } catch { }
 		}
 	};
 	process.once("exit", stopOnParentExit);

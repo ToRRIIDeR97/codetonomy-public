@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Runnable loopback integration check for the OCR worker."""
 
 from __future__ import annotations
 

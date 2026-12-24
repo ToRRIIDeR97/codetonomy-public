@@ -6,7 +6,6 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from "node:pat
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const MAX_CHECKPOINT_BYTES = 256 * 1024 * 1024;
 const MAX_CHECKPOINT_FILES = 20_000;
-// ponytail: command rewind remains a bounded full-workspace snapshot; content-addressed chunk storage can wait until evidence shows this 20k-file boundary is insufficient.
 const CHECKPOINT_EXCLUDES = ["**/.git/**", "**/.agents/**", "**/.codex/**", "**/.codetonomy/**", "**/.harness/**", "**/.pnpm-store/**", "**/.reference-repos/**", "**/dist/**", "**/node_modules/**"];
 
 interface FileState {

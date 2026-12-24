@@ -479,7 +479,6 @@ export async function saveConfiguration(state: ConfigurationState): Promise<void
 	const configuration = validateConfiguration(state.configuration);
 	const configText = `${JSON.stringify(configuration, null, 2)}\n`;
 	if (Buffer.byteLength(configText) > MAX_CONFIG_BYTES) throw new Error("Codetonomy configuration exceeds the storage limit");
-	// ponytail: optimistic conflict check; add a cross-process lock if concurrent setup becomes a real workflow.
 	if (state.revision) {
 		const [configText, credentialText] = await Promise.all([
 			readOptional(join(state.directory, "config.json"), MAX_CONFIG_BYTES),

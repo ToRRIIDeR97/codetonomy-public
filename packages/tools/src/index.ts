@@ -247,8 +247,6 @@ const runBacktestParameters = Type.Object({
 	initialCapital: Type.Optional(Type.Number({ exclusiveMinimum: 0 })),
 }, { additionalProperties: false });
 
-// Keep the root an object: several OpenAI-compatible gateways reject root-level
-// anyOf schemas before the model sees the request.
 const recordStructuredArtifactParameters = Type.Object({
 	kind: Type.Union([Type.Literal("research"), Type.Literal("review")]),
 	title: Type.Optional(Type.String({ minLength: 1, maxLength: 200 })),
@@ -664,7 +662,6 @@ export function searchWorkspaceTool(workspaceRoot: string, backend?: WorkspaceSe
 					const indexedHits = (await backend.search(query, { path: backendPath, limit: Math.min(limit, 12), signal })).slice(0, Math.min(limit, 12));
 					const sourceFiles = new Map<string, string | undefined>();
 					const sourceHashes = new Map<string, string>();
-					// Validate each source once, including binary documents with version hashes.
 					for (const path of new Set(indexedHits.map((hit) => hit.path))) {
 						try {
 							const candidate = await resolveExistingInsideWorkspace(workspaceRoot, path);
@@ -1027,7 +1024,6 @@ export function createCodexNetworkSandboxInvocation(
 }
 
 async function discoverSensitiveWorkspacePaths(root: string, signal?: AbortSignal): Promise<string[]> {
-	// Search exclusions are still readable by commands, so scan them and linked directories too.
 	const paths: string[] = [];
 	const queue = [root];
 	const visited = new Set<string>();

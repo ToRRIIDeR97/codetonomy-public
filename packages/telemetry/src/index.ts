@@ -47,7 +47,6 @@ export class RunTrace {
 			try {
 				await observer(event);
 			} catch {
-				// Observers are passive; trace persistence remains authoritative.
 			}
 		}
 		return event;

@@ -23,8 +23,6 @@ const hasWriteIntent = (objective: string): boolean => objective
 	.split(/(?:[.!?;,\n]+|\b(?:but|however|instead|then|now)\b)/)
 	.some((clause) => WRITE_INTENT.test(clause) && !WRITE_NEGATION.test(clause.slice(0, clause.search(WRITE_INTENT))));
 
-// Deliberately limited to explicit file actions and known command forms. Complex
-// acceptance language is left unverified rather than inferred from tool success.
 const COMMAND = /\b(?:(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?(?:test|tests|lint|build|check|checks|typecheck|type-check)|(?:cargo|go|dotnet|mvn|gradle|swift)\s+(?:test|check|build|verify)|(?:python(?:3)?)\s+-m\s+(?:pytest|unittest)|pytest|vitest|jest|mocha|ava)\b/gi;
 export function compileObligations(objective: string, workspaceRoot: string): { criteria: AcceptanceCriterion[]; prohibitions: NonNullable<TaskSpecification["prohibitions"]> } {
 	const criteria: AcceptanceCriterion[] = [];

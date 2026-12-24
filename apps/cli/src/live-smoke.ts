@@ -59,7 +59,6 @@ const smokeOne = async (state: ConfigurationState, provider: ProviderSettings, r
 	let retryAfterCappedMs: number | undefined;
 	const started = performance.now();
 	const originalFetch = globalThis.fetch;
-	// ponytail: smoke probes run sequentially; replace this process-wide interceptor before adding concurrency.
 	globalThis.fetch = (async (...arguments_: Parameters<typeof fetch>) => {
 		const response = await originalFetch(...arguments_);
 		statuses.push(response.status);

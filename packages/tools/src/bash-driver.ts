@@ -291,7 +291,7 @@ const parseSearch = (tokens: BashWord[], cwd: string): BashLeafOperation => {
 			if (token.value === "--fixed-strings") exact = true;
 			else if (token.value === "--ignore-case") ignoreCase = true;
 			else if (token.value === "--smart-case") smartCase = true;
-			else if (token.value === "--line-number" || token.value === "--no-heading" || token.value === "--hidden" || token.value === "--no-messages") { /* Deterministic output already has these properties. */ }
+			else if (token.value === "--line-number" || token.value === "--no-heading" || token.value === "--hidden" || token.value === "--no-messages") { }
 			else if (token.value === "--heading") heading = true;
 			else if (token.value === "--files-with-matches") filesWithMatches = true;
 			else if (token.value === "--word-regexp") wordRegexp = true;
@@ -302,7 +302,7 @@ const parseSearch = (tokens: BashWord[], cwd: string): BashLeafOperation => {
 			else if (token.value.startsWith("--max-count=")) maxCount = parseNonnegativeInteger(token.value.slice("--max-count=".length), "bash rg --max-count", 500);
 			else if (token.value === "--regexp") setQuery(nextValue("bash rg --regexp"));
 			else if (token.value.startsWith("--regexp=")) setQuery({ ...token, value: token.value.slice("--regexp=".length) });
-			else if (token.value === "--color=never") { /* Output never contains terminal color. */ }
+			else if (token.value === "--color=never") { }
 			else if (token.value === "-g") globs.push(nextValue("bash rg -g").value);
 			else if (token.value.startsWith("-g") && token.value.length > 2) globs.push(token.value.slice(2));
 			else if (token.value === "-m") maxCount = parseNonnegativeInteger(nextValue("bash rg -m").value, "bash rg -m", 500);
@@ -498,12 +498,10 @@ const nativeReason = (operation: BashOperation): BashNativeReason | undefined =>
 			const reason = nativeReason(part);
 			if (reason) return reason;
 		}
-		// Formatted, bounded tool excerpts are not shell stdout or pipeline exit status.
 		return "shell-output";
 	}
 	if (operation.kind === "command") return "external-command";
 	if (operation.kind === "search" && !operation.exact && BASH_REGEXP_SYNTAX.test(operation.query)) return "regular-expression";
-	// The workspace walker does not implement rg ignore rules, flags, or output formatting.
 	if (operation.kind === "search" || operation.kind === "files") return "ripgrep-semantics";
 	if (operation.kind === "read" && operation.paths) return "shell-output";
 	return undefined;

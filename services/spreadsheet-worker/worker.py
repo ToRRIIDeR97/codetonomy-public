@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Isolated, schema-driven spreadsheet worker for Codetonomy."""
 
 from __future__ import annotations
 
@@ -279,7 +278,6 @@ def inspect_workbook(workspace: str, path: str) -> dict[str, Any]:
 
 
 def check_dcf(inspection: dict[str, Any], values: dict[str, dict[str, Any]]) -> dict[str, float]:
-    # ponytail: verify the generated five-year DCF schema; other models need their own verifier.
     historical = values["Historical"]
     assumptions = values["Assumptions"]
     valuation = values["Valuation"]
@@ -371,7 +369,7 @@ def main() -> None:
         else:
             raise ValueError("Unknown spreadsheet operation")
         print(json.dumps({"ok": True, "result": result}, separators=(",", ":")))
-    except Exception as error:  # Keep worker failures structured and bounded.
+    except Exception as error:
         fail(str(error))
 
 

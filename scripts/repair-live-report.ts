@@ -13,7 +13,6 @@ const quantile = (values: number[], p: number) => {
 const sum = (rows: any[], field: (row: any) => number) => rows.reduce((n, row) => n + field(row), 0);
 const wilson = (success: number, n: number): [number, number] => {
 	if (!n) return [0, 1];
-	// Bonferroni 97.5% marginal intervals give a conservative 95% difference interval.
 	const z = 2.2414027276, p = success / n, d = 1 + z * z / n;
 	const center = (p + z * z / (2 * n)) / d;
 	const radius = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
@@ -58,7 +57,6 @@ export async function summarizeLiveRepairTrial(): Promise<void> {
 	const sleepPeriods = [...powerLog.matchAll(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) ([+-]\d\d)(\d\d) Sleep\s+Entering Sleep state due to '([^']+)'.*? (\d+) secs/gm)].map(match => ({
 		startedAt: new Date(`${match[1]}T${match[2]}${match[3]}:${match[4]}`).toISOString(), reason: match[5], seconds: Number(match[6]),
 	}));
-	// Derive metrics from immutable traces, including rows collected by the initial reducer.
 	const rows = await Promise.all(raw.rows.map(async (row: any) => {
 		const events = (await readFile(join(directory, "traces", row.runId, "trace.jsonl"), "utf8")).trim().split("\n").map(line => JSON.parse(line) as HarnessEvent);
 		const model = events.filter(e => e.type === "model.request.completed");

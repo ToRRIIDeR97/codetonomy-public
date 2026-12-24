@@ -39,7 +39,6 @@ export function compareCacheShapes(previous: RuntimeCacheShape, next: RuntimeCac
 	if (previous.providerId !== next.providerId) changed.push("provider");
 	if (previous.modelId !== next.modelId) changed.push("model");
 	if (previous.toolBundleHash !== next.toolBundleHash) changed.push("tools");
-	// Optional/task skills intentionally do not invalidate the stable prefix.
 	if (previous.cachePrefixHash !== next.cachePrefixHash && !changed.length) changed.push("stable-prefix");
 	return changed;
 }

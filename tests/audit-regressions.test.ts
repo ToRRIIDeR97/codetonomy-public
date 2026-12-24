@@ -189,7 +189,6 @@ test("structured writes protect runtime directories before creating parents, inc
 
 test("worker discovery ignores project-local executables unless explicitly configured", async (t) => {
 	const root = await mkdtemp(join(tmpdir(), "codetonomy-runtime-discovery-"));
-	// Windows taskkill can briefly retain the worker's inherited working directory.
 	t.after(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 	const oldCwd = process.cwd();
 	const keys = ["CODETONOMY_CODEX_BIN", "CODETONOMY_PYTHON", "CODETONOMY_HOME", "CODETONOMY_WORKER_ROOT"];
@@ -209,7 +208,6 @@ test("worker discovery ignores project-local executables unless explicitly confi
 		process.chdir(join(root, "nested"));
 		assert.notEqual(resolveCodexBinary(), fakeCodex);
 		assert.equal(resolveCodexBinary(fakeCodex), fakeCodex);
-		// A selected fake interpreter fails as an executable, whereas a trusted Python reaches this worker.
 		const worker = join(root, "probe.py");
 		await writeFile(worker, 'print(\'{"ok":true,"result":{"path":"trusted-interpreter"}}\')');
 		assert.equal((await inspectWorkbook(root, "test.xlsx", { workerPath: worker })).path, "trusted-interpreter");
@@ -269,7 +267,6 @@ test("runtime records document reads and observed Bash mutations, but rejects no
 	const oldCodex = process.env.CODETONOMY_CODEX_BIN;
 	process.env.CODETONOMY_CODEX_BIN = process.execPath;
 	t.after(() => oldCodex === undefined ? delete process.env.CODETONOMY_CODEX_BIN : process.env.CODETONOMY_CODEX_BIN = oldCodex);
-	// Test-only command launcher; native sandbox enforcement is covered by sandbox-conformance.test.ts.
 	await writeFile(join(root, "sandbox"), "const {spawnSync}=require('node:child_process'); const i=process.argv.indexOf('--'); const r=spawnSync(process.argv[i+1],process.argv.slice(i+2),{stdio:'inherit'}); process.exit(r.status??1);");
 	for (const [command, expected, initial, objective = "Create result.txt"] of [
 		["printf done > result.txt", true], ["printf done", false],

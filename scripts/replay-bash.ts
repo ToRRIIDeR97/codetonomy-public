@@ -6,13 +6,10 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { bashTool, createNativeBashArgv, planBashCommand } from "../packages/tools/src/index.ts";
 
-// Sanitized shapes from the 29 paid-run commands retained in bash-facade.test.ts.
-// Paths, symbols, and line ranges are synthetic. Extra cases reproduce audit bugs.
 export const replayCases = [
   { command: "rg -F -e alpha -e beta src", source: "regression" },
   { command: "rg -F --regexp alpha --regexp=beta src", source: "regression" },
   { command: "rg -F -ealpha --regexp beta src", source: "regression" },
-  // Ask rg for a stable order so two native executions can be compared byte-for-byte.
   { command: "rg --files --sort path src", source: "regression" },
   { command: "rg --files --sort path --hidden src", source: "regression" },
   { command: "rg --files --sort path -g '*.ts' src", source: "regression" },
@@ -38,7 +35,6 @@ export async function replayBash() {
   const root = await mkdtemp(join(tmpdir(), "codetonomy-bash-replay-"));
   try {
     await mkdir(join(root, "src"));
-    // rg honors gitignore only inside a repository. No user config or hooks needed.
     const git = spawnSync("git", ["init", "--quiet", root], { encoding: "utf8" });
     const argv = createNativeBashArgv("command -v rg && command -v head && command -v sed && command -v git");
     const probe = spawnSync(argv[0]!, argv.slice(1), { cwd: root, encoding: "utf8" });
@@ -49,7 +45,6 @@ export async function replayBash() {
     await writeFile(join(root, "src/space name.ts"), "two words\nsecond\nthird\n");
     await writeFile(join(root, "src/ignored.ts"), "alpha ignored\n");
     await writeFile(join(root, "src/.hidden.ts"), "alpha hidden\n");
-    // Full access is only for synthetic compatibility replay. This is not a sandbox test.
     const tool = bashTool(root, { commandSandboxMode: "full-access" });
     const seen = new Set<string>();
     const rows = [];
@@ -63,8 +58,6 @@ export async function replayBash() {
         const durationMs = performance.now() - started;
         const output = result.content[0]?.type === "text" ? result.content[0].text : "";
         const details = result.details as Record<string, unknown>;
-        // Direct translated reads are excerpts: normalize CRLF and one terminal newline only.
-        // Native stdout is compared byte-for-byte. No sorting or whitespace trimming.
         const normalize = (text: string) => plan.route === "translated" ? text.replaceAll("\r\n", "\n").replace(/\n$/, "") : text;
         const expected = reference.stdout + reference.stderr;
         const exitCode = details.exitCode ?? 0;

@@ -88,7 +88,7 @@ export async function exportRunBundle(
 						const bytes = await readBounded(path, 50 * 1024 * 1024);
 						await add(`runs/${memberId}/artifacts/${stem}`, bytes);
 						continue;
-					} catch { /* Restored or stale paths fall back to the redacted database record. */ }
+					} catch { }
 				}
 				await add(`runs/${memberId}/artifacts/${stem}.${artifact.type === "json" ? "json" : "txt"}`, `${artifact.content}\n`);
 			}
