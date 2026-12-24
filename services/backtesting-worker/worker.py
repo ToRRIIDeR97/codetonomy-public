@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Deterministic, long-only moving-average backtesting worker."""
 
 from __future__ import annotations
 

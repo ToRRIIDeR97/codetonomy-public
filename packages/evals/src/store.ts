@@ -508,7 +508,7 @@ export class EvaluationStore implements RunStore {
 				for (const name of ["trace.jsonl", "result.json", "orchestration-result.json", "checkpoint.json"]) {
 					try { unlinkSync(join(directory, name)); } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") break; }
 				}
-				try { rmdirSync(directory); } catch { /* Preserve non-empty or concurrently used run directories. */ }
+				try { rmdirSync(directory); } catch { }
 			}
 			this.#database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
 			return candidates.length;

@@ -457,7 +457,7 @@ export class LocalGraphMemory implements MemoryBackend {
 			try {
 				const document = await parseDocument(file.root, file.relativePath, { ...this.#documentOptions, assetVersionId: versionId, signal });
 				let source: string | undefined;
-				try { source = new TextDecoder("utf-8", { fatal: true }).decode(file.bytes).replaceAll("\r\n", "\n"); } catch { /* Binary documents have no source symbols. */ }
+				try { source = new TextDecoder("utf-8", { fatal: true }).decode(file.bytes).replaceAll("\r\n", "\n"); } catch { }
 				this.#indexDocument(assetId, versionId, document, file.relativePath, source, current?.content_hash === contentHash ? undefined : current?.id);
 			} catch (error) {
 				this.#database.exec("BEGIN IMMEDIATE");
@@ -505,7 +505,6 @@ export class LocalGraphMemory implements MemoryBackend {
 				onProgress?.({ completed: index + 1, total: paths.length, path });
 			} catch (error) {
 				if (signal?.aborted) throw error;
-				// A single unsupported or malformed asset must not prevent the rest of the workspace from indexing.
 				onProgress?.({ completed: index + 1, total: paths.length, path, skipped: true, error: error instanceof Error ? error.message : String(error) });
 			}
 		}
@@ -942,14 +941,14 @@ export class HybridGraphMemory implements MemoryBackend {
 			remoteHits = packet.memories.flatMap((item) => workspaceChunks(item).flatMap((hit) => {
 				const evidence = this.#local.getCurrentChunk(hit.chunkId); return evidence ? [{ ...evidence, score: hit.score }] : [];
 			})).filter(inScope);
-		} catch { /* Local retrieval is the availability fallback. */ }
+		} catch { }
 		const localHits = this.#local.retrieve(expandedQuery, { maximumResults: Math.max(limit * 4, 50), ...(scopePath ? { path: scopePath } : {}) }).filter(inScope);
 		return rankWorkspaceHits(query, fuseWorkspaceHits(remoteHits, localHits), limit);
 	}
 
 	async recall(query: string, tokenBudget: number, signal?: AbortSignal): Promise<ContextPacket> {
 		let remote: ContextPacket | undefined;
-		try { remote = await this.#remote.recall(query, tokenBudget, signal); } catch { /* Local retrieval is the availability fallback. */ }
+		try { remote = await this.#remote.recall(query, tokenBudget, signal); } catch { }
 		const remoteEvidence = (remote?.memories ?? []).flatMap((item) => workspaceChunks(item).flatMap((hit) => {
 			const evidence = this.#local.getCurrentChunk(hit.chunkId); return evidence ? [{ ...evidence, score: hit.score }] : [];
 		}));

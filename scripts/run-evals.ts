@@ -4,7 +4,6 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-// Offline experiment only. This matcher is never registered as a production tool.
 async function replayEdits(): Promise<void> {
 	const { editWorkspaceTool } = await import("../packages/tools/src/index.ts");
 	const corpus = [
@@ -30,7 +29,7 @@ async function replayEdits(): Promise<void> {
 				if (variant === "crlf-candidate" && !fixture.before.includes(oldText) && !oldText.includes("\r")) oldText = oldText.replaceAll("\n", "\r\n");
 				if (await readFile(join(root, "replay.txt"), "utf8") !== fixture.before) throw new Error("Replay state changed");
 				try { await editWorkspaceTool(root).execute("replay", { path: "replay.txt", oldText, newText: fixture.next }); applied = true; }
-				catch { /* Rejection is an expected result for missing or ambiguous targets. */ }
+				catch { }
 				const actual = await readFile(join(root, "replay.txt"), "utf8");
 				const correct = fixture.expected === undefined ? !applied && actual === fixture.before : applied && actual === fixture.expected;
 				rows.push({ case: fixture.id, pair, variant, order: index, correct, applied, wrongRepair: applied && actual !== fixture.expected, durationMs: performance.now() - started });

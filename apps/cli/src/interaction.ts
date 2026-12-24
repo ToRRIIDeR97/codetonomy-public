@@ -150,7 +150,6 @@ export async function discoverSkills(
 
 export async function discoverWorkspaceFiles(workspaceRoot: string): Promise<string[]> {
 	const files: string[] = [];
-	// ponytail: bounded in-memory catalog; use an fd-backed index when workspaces exceed 5,000 files.
 	for await (const entry of glob("**/*", {
 		cwd: workspaceRoot,
 		withFileTypes: true,

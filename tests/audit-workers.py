@@ -1,4 +1,3 @@
-"""Worker regressions; invoked by audit-regressions.test.ts with the artifact Python."""
 import importlib.util
 import tempfile
 from pathlib import Path
@@ -31,7 +30,6 @@ with tempfile.TemporaryDirectory() as directory:
             raise AssertionError('Unbounded sparse range was accepted')
         except ValueError as error:
             assert 'inspected cells' in str(error), str(error)
-    # A modest compressed archive whose expansion exceeds the fixed input budget.
     with ZipFile(root / 'expanded.xlsx', 'w', ZIP_DEFLATED) as archive:
         archive.writestr('large.xml', b'0' * (spreadsheet.MAX_EXPANDED_BYTES + 1))
     try:
@@ -49,7 +47,6 @@ with tempfile.TemporaryDirectory() as directory:
     })
     checked = spreadsheet.verify_valuation(directory, 'model.xlsx')
     assert checked['passed'], checked
-    # A constant $20 annual cash flow discounted at 10% has a $200 perpetuity value.
     assert all(abs(value - 200) < 1e-9 for value in checked['calculatedValues'].values()), checked
     workbook = load_workbook(root / 'model.xlsx')
     original = workbook['Valuation']['I5'].value

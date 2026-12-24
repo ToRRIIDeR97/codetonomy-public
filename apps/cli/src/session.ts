@@ -213,7 +213,6 @@ export async function saveSession(directory: string, session: CodetonomySession)
 }
 
 export function appendConversationTurn(session: CodetonomySession, turn: ConversationTurn, now = Date.now()): CodetonomySession {
-	// Full reasoning remains in the run trace; bound the session copy, not the conversation.
 	if (turn.reasoning) {
 		const reasoning: NonNullable<ConversationTurn["reasoning"]> = [];
 		let remaining = MAX_REASONING_CHARS;

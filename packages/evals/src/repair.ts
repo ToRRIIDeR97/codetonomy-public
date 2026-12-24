@@ -10,7 +10,6 @@ export interface RepairMetrics {
 	providerAttempts: number;
 }
 
-// Historical traces remain readable; qualification explicitly opts into strict validation.
 export function repairMetrics(events: HarnessEvent[], strict = false): RepairMetrics {
 	const ids = new Map<string, HarnessEvent>();
 	let previous = 0;

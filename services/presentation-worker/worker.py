@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-"""Schema-driven presentation creation and verification worker."""
 
 from __future__ import annotations
 
